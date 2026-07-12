@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Personal Assistant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<h1 class="main-heading">AI Personal Assistant</h1>
+
+<div class="container">
+    <div class="section">
+        <h2>Ask Anything</h2>
+        <form id="askform">
+            <input type="text" name="question" placeholder="Ask anything...">
+            <button type="submit">Ask</button>
+        </form>
+        <p id="ask-loading">Processing...</p>
+        <p id="answer"></p>
+    </div>
+
+    <div class="section">
+        <h2>Summarize Email</h2>
+        <form id="emailform">
+            <textarea name="email" placeholder="Paste your email here..." required></textarea>
+            <button type="submit">Summarize</button>
+        </form>
+        <p id="summary-loading">Processing...</p>
+        <p id="summary"></p>
+    </div>
+</div>
+<script>
+    // Ask Anything
+    document.getElementById('askform').onsubmit = async (e) => {
+        e.preventDefault();
+        let formData = new FormData(e.target);
+        let loading = document.getElementById('ask-loading');
+        loading.style.display = 'block';
+        document.getElementById('answer').innerText = '';
+
+        let res = await fetch('/ask', { method: 'POST', body: formData });
+        let data = await res.json();
+        document.getElementById('answer').innerText = data.answer || data.error;
+        loading.style.display = 'none';
+    };
+
+    // Summarize Email
+    document.getElementById('emailform').onsubmit = async (e) => {
+        e.preventDefault();
+        let formData = new FormData(e.target);
+        let loading = document.getElementById('summary-loading');
+        loading.style.display = 'block';
+        document.getElementById('summary').innerText = '';
+
+        let res = await fetch('/summarize', { method: 'POST', body: formData });
+        let data = await res.json();
+        document.getElementById('summary').innerText = data.summary || data.error;
+        loading.style.display = 'none';
+    };
+</script>
+
+</body>
+</html>
